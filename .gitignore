@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+.idea/
+.vscode/
+.DS_Store
+data/raw/
+data/features/
+data/frames/
+data/results/
+logs/
+*.npy
+*.pkl
+*.pt
+*.pth
+*.ckpt

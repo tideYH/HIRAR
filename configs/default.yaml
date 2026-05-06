@@ -1,0 +1,100 @@
+pipeline:
+  name: "HIRAR"
+  seed: 42
+  device: "cuda"
+  num_workers: 4
+
+dataset:
+  name: "trecvid"
+  root_dir: "data/"
+  feature_dir: "data/features/"
+  gt_dir: "data/raw/"
+  gt_format: "xml"
+  frame_root_dir: "data/frames/"
+  frame_dataset: "V3C1"
+  datasets:
+    - name: "IACC.3"
+      query_sets: ["tv16", "tv17", "tv18"]
+      num_shots: 335944
+    - name: "V3C1"
+      query_sets: ["tv19", "tv20", "tv21"]
+      num_shots: 1082659
+    - name: "V3C2"
+      query_sets: ["tv22", "tv23"]
+      num_shots: 1425454
+
+vlm:
+  models:
+    - name: "CLIP"
+      type: "clip"
+      checkpoint: "ViT-L/14"
+    - name: "BLIP"
+      type: "blip"
+      checkpoint: "blip-base"
+    - name: "BLIP-2"
+      type: "blip2"
+      checkpoint: "blip2-opt-2.7b"
+    - name: "SLIP"
+      type: "slip"
+      checkpoint: "slip-vit-l"
+    - name: "SigLIP"
+      type: "siglip"
+      checkpoint: "siglip-so400m"
+    - name: "SigLIP2"
+      type: "siglip2"
+      checkpoint: "siglip2-so400m"
+  similarity_metric: "cosine"
+  score_normalization: "min_max"
+
+mllm:
+  master_model: "gpt-5.2"
+  committee:
+    - name: "GPT-5.2"
+      provider: "openai"
+      model_id: "gpt-4o"
+      temperature: 0.0
+      max_tokens: 512
+    - name: "Gemini-3-Pro"
+      provider: "google"
+      model_id: "gemini-1.5-pro"
+      temperature: 0.0
+      max_tokens: 512
+    - name: "Qwen3-VL-32B-Instruct"
+      provider: "dashscope"
+      model_id: "qwen-vl-max"
+      temperature: 0.0
+      max_tokens: 512
+  majority_vote_threshold: 2
+  retry_attempts: 3
+  retry_delay: 1.0
+  timeout: 30
+
+feedback:
+  K: 30
+  coarse_grained:
+    enabled: true
+  fine_grained:
+    enabled: true
+    min_semantics: 2
+
+aggregation:
+  alpha: 1.0
+  beta: 1.0
+  initial_method: "mean"
+  weight_normalization: true
+  epsilon: 1.0e-6
+
+evaluation:
+  metric: "xinfAP"
+  depth: 1000
+  decimal_places: 3
+  significance_test:
+    method: "wilcoxon"
+    correction: "bonferroni"
+    alpha: 0.05
+
+logging:
+  level: "INFO"
+  log_dir: "logs/"
+  save_results: true
+  results_dir: "data/results/"
